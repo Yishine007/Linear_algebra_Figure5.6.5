@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图5.6.5 三个平面的位置关系</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        :root {
+            --ink: #172033;
+            --panel: #ffffff;
+            --paper: #f7f9fc;
+            --line: #d9e1ec;
+            --navy: #18315d;
+            --teal: #1c9aa2;
+            --red: #d84534;
+            --blue: #2f80c9;
+            --green: #2f9d68;
+            --violet: #8f4fb3;
+            --gold: #d79a21;
+            --muted: #64748b;
+            --shadow: 0 12px 28px rgba(23, 32, 51, 0.14);
+        }
+
+        body {
+            min-height: 100vh;
+            color: var(--ink);
+            background:
+                linear-gradient(135deg, rgba(24, 49, 93, 0.96), rgba(28, 154, 162, 0.84)),
+                repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 38px),
+                repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 38px);
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .header {
+            padding: 20px 24px 18px;
+            text-align: center;
+            color: #fff;
+            background: rgba(10, 25, 47, 0.38);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: clamp(1.7rem, 3vw, 2.45rem);
+            line-height: 1.2;
+            margin-bottom: 10px;
+            font-weight: 760;
+            letter-spacing: 0;
+        }
+
+        .subtitle {
+            max-width: 1100px;
+            margin: 0 auto;
+            color: rgba(255, 255, 255, 0.88);
+            font-size: clamp(0.98rem, 1.6vw, 1.16rem);
+            line-height: 1.65;
+        }
+
+        .layout {
+            width: min(1540px, 100%);
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: minmax(300px, 380px) minmax(0, 1fr) minmax(300px, 380px);
+            gap: 20px;
+            flex: 1;
+        }
+
+        .panel,
+        .stage {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.58);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .panel {
+            padding: 20px;
+            align-self: start;
+        }
+
+        .panel h2 {
+            font-size: 1.16rem;
+            color: var(--navy);
+            margin-bottom: 14px;
+        }
+
+        .case-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .case-btn,
+        .control-btn {
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--ink);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+
+        .case-btn {
+            text-align: left;
+            padding: 12px 13px;
+        }
+
+        .case-btn:hover,
+        .control-btn:hover {
+            transform: translateY(-1px);
+            border-color: rgba(28, 154, 162, 0.7);
+            box-shadow: 0 7px 16px rgba(23, 32, 51, 0.12);
+        }
+
+        .case-btn.active {
+            border-color: var(--teal);
+            background: #eefafa;
+            box-shadow: inset 4px 0 0 var(--teal);
+        }
+
+        .case-name {
+            display: block;
+            font-size: 0.98rem;
+            font-weight: 760;
+            margin-bottom: 4px;
+        }
+
+        .case-formula {
+            display: block;
+            color: var(--muted);
+            font-family: "Cambria Math", "Times New Roman", serif;
+            font-size: 0.95rem;
+            line-height: 1.45;
+        }
+
+        .field {
+            margin: 16px 0;
+        }
+
+        .field label {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            color: #27364c;
+            font-size: 0.98rem;
+            margin-bottom: 8px;
+        }
+
+        .value-pill {
+            min-width: 70px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #eef3f8;
+            color: var(--navy);
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--teal);
+        }
+
+        .button-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .control-btn {
+            min-height: 42px;
+            font-weight: 720;
+        }
+
+        .control-btn.primary {
+            background: linear-gradient(135deg, var(--navy), var(--teal));
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .stage {
+            min-width: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stage-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 18px 0;
+            align-items: flex-start;
+        }
+
+        .stage-title h2 {
+            font-size: 1.28rem;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+
+        .stage-title p {
+            color: var(--muted);
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .formula-box {
+            min-width: 260px;
+            max-width: 390px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #f4f7fb;
+            border: 1px solid var(--line);
+            font-family: "Cambria Math", "Times New Roman", serif;
+            font-size: 1rem;
+            color: var(--navy);
+            text-align: center;
+            line-height: 1.45;
+        }
+
+        .canvas-wrap {
+            position: relative;
+            height: min(68vh, 650px);
+            min-height: 470px;
+            margin: 12px 18px 18px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--paper);
+            border: 1px solid var(--line);
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .hint {
+            position: absolute;
+            left: 14px;
+            bottom: 12px;
+            padding: 7px 10px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.84);
+            color: #344256;
+            border: 1px solid rgba(217, 225, 236, 0.9);
+            font-size: 0.86rem;
+        }
+
+        .readout-box {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #f8fafc;
+            padding: 13px 14px;
+            margin-bottom: 12px;
+        }
+
+        .readout-box strong {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--navy);
+            font-size: 0.98rem;
+        }
+
+        .readout-box p {
+            color: #37465c;
+            line-height: 1.55;
+            font-size: 0.94rem;
+        }
+
+        .math {
+            font-family: "Cambria Math", "Times New Roman", serif;
+        }
+
+        .legend {
+            display: grid;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #344256;
+            font-size: 0.94rem;
+        }
+
+        .swatch {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 1px solid rgba(23, 32, 51, 0.14);
+            flex: 0 0 auto;
+        }
+
+        .footer {
+            padding: 12px 20px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+            background: rgba(10, 25, 47, 0.28);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 1120px) {
+            .layout {
+                grid-template-columns: 1fr;
+                max-width: 860px;
+            }
+        }
+
+        @media (max-width: 620px) {
+            .header {
+                padding: 17px 14px 16px;
+            }
+
+            .layout {
+                padding: 14px;
+                gap: 14px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .stage-top {
+                flex-direction: column;
+                padding: 16px 16px 0;
+            }
+
+            .formula-box {
+                width: 100%;
+                min-width: 0;
+                font-size: 0.93rem;
+            }
+
+            .canvas-wrap {
+                min-height: 420px;
+                height: 430px;
+                margin: 12px 16px 16px;
+            }
+
+            .button-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>图 5.6.5 三个平面的位置关系</h1>
+        <p class="subtitle">对应例 5.6.5 的五个小图：从矩阵秩与增广矩阵秩出发，观察三个平面可能出现的典型位置关系。</p>
+    </header>
+
+    <main class="layout">
+        <section class="panel" aria-label="三平面位置关系选择">
+            <h2>五个小图</h2>
+            <div class="case-list" role="tablist" aria-label="图5.6.5五个位置关系">
+                <button class="case-btn active" role="tab" aria-selected="true" data-case="0">
+                    <span class="case-name">(a) 交于一点</span>
+                    <span class="case-formula">r(A)=r(A|b)=3</span>
+                </button>
+                <button class="case-btn" role="tab" aria-selected="false" data-case="1">
+                    <span class="case-name">(b) 三棱柱型无解</span>
+                    <span class="case-formula">r(A)&lt;r(A|b), 两两相交</span>
+                </button>
+                <button class="case-btn" role="tab" aria-selected="false" data-case="2">
+                    <span class="case-name">(c) 两平行一相交</span>
+                    <span class="case-formula">两个平面平行，无公共点</span>
+                </button>
+                <button class="case-btn" role="tab" aria-selected="false" data-case="3">
+                    <span class="case-name">(d) 交于一条直线</span>
+                    <span class="case-formula">r(A)=r(A|b)=2</span>
+                </button>
+                <button class="case-btn" role="tab" aria-selected="false" data-case="4">
+                    <span class="case-name">(e) 两平面重合</span>
+                    <span class="case-formula">其中两个平面重合，交线为解集</span>
+                </button>
+            </div>
+            <div class="field">
+                <label for="view">观察角度 <span class="value-pill" id="viewValue">-28°</span></label>
+                <input id="view" type="range" min="-70" max="70" value="-28" step="1">
+            </div>
+            <div class="button-row">
+                <button class="control-btn primary" id="nextBtn">下一个图</button>
+                <button class="control-btn" id="resetBtn">重置视角</button>
+            </div>
+        </section>
+
+        <section class="stage" aria-label="三个平面位置关系图">
+            <div class="stage-top">
+                <div class="stage-title">
+                    <h2 id="stageTitle">(a) 三个平面交于一点</h2>
+                    <p id="stageSubtitle">三个法向量线性无关，方程组有唯一解。</p>
+                </div>
+                <div class="formula-box" id="formulaBox">唯一解：P = Π1 ∩ Π2 ∩ Π3</div>
+            </div>
+            <div class="canvas-wrap">
+                <canvas id="graph" aria-label="三个平面位置关系几何图"></canvas>
+                <div class="hint">切换五个小图，观察公共解集从点、空集到直线的变化</div>
+            </div>
+        </section>
+
+        <aside class="panel" aria-label="当前读数">
+            <h2>当前读数</h2>
+            <div class="readout-box">
+                <strong>秩与解</strong>
+                <p class="math" id="rankReadout">r(A)=r(A|b)=3，方程组有唯一解。</p>
+            </div>
+            <div class="readout-box">
+                <strong>几何描述</strong>
+                <p id="geometryReadout">三个平面两两相交，且三条交线汇聚到同一个点。</p>
+            </div>
+            <div class="readout-box">
+                <strong>公共解集</strong>
+                <p class="math" id="solutionReadout">S = {P}</p>
+            </div>
+            <div class="legend">
+                <div class="legend-item"><span class="swatch" style="background:#d84534"></span>平面 Π1</div>
+                <div class="legend-item"><span class="swatch" style="background:#2f80c9"></span>平面 Π2</div>
+                <div class="legend-item"><span class="swatch" style="background:#2f9d68"></span>平面 Π3</div>
+                <div class="legend-item"><span class="swatch" style="background:#d79a21"></span>公共点或公共直线</div>
+                <div class="legend-item"><span class="swatch" style="background:#8f4fb3"></span>两两交线</div>
+            </div>
+        </aside>
+    </main>
+
+    <footer class="footer">线性代数动态演示 | 第五章 线性方程组解集的结构 | 图 5.6.5</footer>
+
+    <script>
+        const canvas = document.getElementById("graph");
+        const ctx = canvas.getContext("2d");
+        const caseButtons = [...document.querySelectorAll(".case-btn")];
+        const viewInput = document.getElementById("view");
+        const viewValue = document.getElementById("viewValue");
+        const nextBtn = document.getElementById("nextBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const stageTitle = document.getElementById("stageTitle");
+        const stageSubtitle = document.getElementById("stageSubtitle");
+        const formulaBox = document.getElementById("formulaBox");
+        const rankReadout = document.getElementById("rankReadout");
+        const geometryReadout = document.getElementById("geometryReadout");
+        const solutionReadout = document.getElementById("solutionReadout");
+
+        const colors = {
+            ink: "#172033",
+            grid: "#d9e1ec",
+            axis: "#344256",
+            p1: "#d84534",
+            p2: "#2f80c9",
+            p3: "#2f9d68",
+            line: "#8f4fb3",
+            solution: "#d79a21",
+            muted: "#64748b"
+        };
+
+        const state = {
+            caseIndex: 0,
+            view: -28
+        };
+
+        const cases = [
+            {
+                key: "point",
+                title: "(a) 三个平面交于一点",
+                subtitle: "三个法向量线性无关，方程组有唯一解。",
+                formula: "唯一解：P = Π1 ∩ Π2 ∩ Π3",
+                rank: "r(A)=r(A|b)=3，方程组有唯一解。",
+                geometry: "三个平面两两相交，且三条交线汇聚到同一个点。",
+                solution: "S = {P}"
+            },
+            {
+                key: "prism",
+                title: "(b) 三个平面形成三棱柱",
+                subtitle: "三平面两两相交，但三条交线互相平行，没有公共点。",
+                formula: "无解：Π1 ∩ Π2 ∩ Π3 = ∅",
+                rank: "r(A)<r(A|b)，方程组无解。",
+                geometry: "任意两个平面都相交，但交线互相平行，围成三棱柱形状。",
+                solution: "S = ∅"
+            },
+            {
+                key: "parallelPair",
+                title: "(c) 两个平面平行，第三个平面相交",
+                subtitle: "两个平面平行且互异，第三个平面分别切过它们。",
+                formula: "Π1 ∥ Π2,  Π3 与二者相交",
+                rank: "r(A)<r(A|b)，方程组无解。",
+                geometry: "两个平行平面没有交点，因此三个平面不可能有公共点。",
+                solution: "S = ∅"
+            },
+            {
+                key: "line",
+                title: "(d) 三个互异平面交于一条直线",
+                subtitle: "三个方程相容，且解空间维数为 1。",
+                formula: "S = l = Π1 ∩ Π2 ∩ Π3",
+                rank: "r(A)=r(A|b)=2，方程组有无穷多解。",
+                geometry: "三个互异平面共享同一条交线，解集是一条直线。",
+                solution: "S = {x0 + tξ | t ∈ R}"
+            },
+            {
+                key: "coincidentPair",
+                title: "(e) 两个平面重合，第三个平面相交",
+                subtitle: "两个方程表示同一个平面，第三个平面与它们交于一条直线。",
+                formula: "Π1 = Π2,  S = Π1 ∩ Π3",
+                rank: "r(A)=r(A|b)=2，方程组有无穷多解。",
+                geometry: "两个平面完全重合，公共解集由重合平面和第三个平面的交线给出。",
+                solution: "S = {x0 + tξ | t ∈ R}"
+            }
+        ];
+
+        const planeColors = [
+            { fill: "rgba(216, 69, 52, 0.26)", stroke: colors.p1 },
+            { fill: "rgba(47, 128, 201, 0.25)", stroke: colors.p2 },
+            { fill: "rgba(47, 157, 104, 0.27)", stroke: colors.p3 }
+        ];
+
+        function add(a, b) {
+            return [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+        }
+
+        function sub(a, b) {
+            return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+        }
+
+        function scale(k, a) {
+            return [k * a[0], k * a[1], k * a[2]];
+        }
+
+        function dot(a, b) {
+            return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        }
+
+        function cross(a, b) {
+            return [
+                a[1] * b[2] - a[2] * b[1],
+                a[2] * b[0] - a[0] * b[2],
+                a[0] * b[1] - a[1] * b[0]
+            ];
+        }
+
+        function norm(a) {
+            return Math.hypot(a[0], a[1], a[2]);
+        }
+
+        function normalize(a) {
+            const n = norm(a) || 1;
+            return scale(1 / n, a);
+        }
+
+        function planeBasis(normal) {
+            const n = normalize(normal);
+            const seed = Math.abs(dot(n, [0, 1, 0])) > 0.88 ? [1, 0, 0] : [0, 1, 0];
+            const u = normalize(cross(n, seed));
+            const v = normalize(cross(n, u));
+            return { u, v };
+        }
+
+        function planePoint(normal, d) {
+            const n2 = dot(normal, normal) || 1;
+            return scale(d / n2, normal);
+        }
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function box() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            return {
+                w,
+                h,
+                cx: w / 2,
+                cy: h * 0.58,
+                scale: Math.min(w, h) / 7.7,
+                yaw: state.view * Math.PI / 180,
+                pitch: -0.58
+            };
+        }
+
+        function project(p, b = box()) {
+            const cy = Math.cos(b.yaw);
+            const sy = Math.sin(b.yaw);
+            const x1 = p[0] * cy - p[2] * sy;
+            const z1 = p[0] * sy + p[2] * cy;
+            const cp = Math.cos(b.pitch);
+            const sp = Math.sin(b.pitch);
+            const y1 = p[1] * cp - z1 * sp;
+            return {
+                x: b.cx + x1 * b.scale,
+                y: b.cy - y1 * b.scale,
+                depth: z1
+            };
+        }
+
+        function drawLine(a, b, color, width = 1.6, dash = []) {
+            const pa = project(a);
+            const pb = project(b);
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.setLineDash(dash);
+            ctx.beginPath();
+            ctx.moveTo(pa.x, pa.y);
+            ctx.lineTo(pb.x, pb.y);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawPoint(p, color, label, shift = [8, -8]) {
+            const q = project(p);
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(q.x, q.y, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = "700 15px 'Segoe UI', 'Microsoft YaHei', sans-serif";
+            ctx.fillText(label, q.x + shift[0], q.y + shift[1]);
+            ctx.restore();
+        }
+
+        function drawPlane(plane, colorIndex, label, options = {}) {
+            const { normal, d = 0, size = 1.72, labelAt = [0.92, 0.92], offset = [0, 0, 0], dash = false } = plane;
+            const base = add(planePoint(normal, d), offset);
+            const { u, v } = planeBasis(normal);
+            const corners = [
+                add(base, add(scale(-size, u), scale(-size, v))),
+                add(base, add(scale(size, u), scale(-size, v))),
+                add(base, add(scale(size, u), scale(size, v))),
+                add(base, add(scale(-size, u), scale(size, v)))
+            ];
+            const points = corners.map(p => project(p));
+            const c = planeColors[colorIndex];
+            ctx.save();
+            ctx.fillStyle = c.fill;
+            ctx.strokeStyle = c.stroke;
+            ctx.lineWidth = options.thick ? 3 : 2;
+            ctx.setLineDash(dash ? [8, 6] : []);
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            for (let t = -1; t <= 1; t += 0.5) {
+                drawLine(add(base, add(scale(-size, u), scale(t * size, v))), add(base, add(scale(size, u), scale(t * size, v))), c.stroke, 0.75, dash ? [5, 5] : []);
+                drawLine(add(base, add(scale(t * size, u), scale(-size, v))), add(base, add(scale(t * size, u), scale(size, v))), c.stroke, 0.75, dash ? [5, 5] : []);
+            }
+
+            const lp = project(add(base, add(scale(labelAt[0] * size, u), scale(labelAt[1] * size, v))));
+            ctx.save();
+            ctx.fillStyle = c.stroke;
+            ctx.font = "700 16px 'Segoe UI', 'Microsoft YaHei', sans-serif";
+            ctx.fillText(label, lp.x + 8, lp.y - 8);
+            ctx.restore();
+        }
+
+        function drawAxes() {
+            drawLine([-3.1, 0, 0], [3.1, 0, 0], colors.axis, 1.8);
+            drawLine([0, -2.6, 0], [0, 2.8, 0], colors.axis, 1.8);
+            drawLine([0, 0, -3.1], [0, 0, 3.1], colors.axis, 1.8);
+            const labels = [
+                { p: [3.18, 0, 0], t: "x" },
+                { p: [0, 2.9, 0], t: "y" },
+                { p: [0, 0, 3.18], t: "z" }
+            ];
+            ctx.save();
+            ctx.fillStyle = colors.axis;
+            ctx.font = "700 15px 'Segoe UI', 'Microsoft YaHei', sans-serif";
+            labels.forEach(item => {
+                const p = project(item.p);
+                ctx.fillText(item.t, p.x + 6, p.y - 6);
+            });
+            ctx.restore();
+        }
+
+        function drawGridBackground() {
+            const b = box();
+            ctx.clearRect(0, 0, b.w, b.h);
+            ctx.fillStyle = "#f7f9fc";
+            ctx.fillRect(0, 0, b.w, b.h);
+            for (let i = -3; i <= 3; i++) {
+                drawLine([i, -2.4, -3], [i, -2.4, 3], colors.grid, 0.8);
+                drawLine([-3, -2.4, i], [3, -2.4, i], colors.grid, 0.8);
+            }
+        }
+
+        function drawScenario() {
+            const key = cases[state.caseIndex].key;
+            if (key === "point") {
+                drawPlane({ normal: [1, 0, 0], d: 0, labelAt: [0.78, 0.72] }, 0, "Π1");
+                drawPlane({ normal: [0, 0, 1], d: 0, labelAt: [-0.9, 0.7] }, 1, "Π2");
+                drawPlane({ normal: [1, -0.95, 0.72], d: 0, labelAt: [0.45, -0.9] }, 2, "Π3");
+                drawLine([0, -2.2, 0], [0, 2.4, 0], colors.line, 2.4, [5, 5]);
+                drawPoint([0, 0, 0], colors.solution, "P", [8, -10]);
+            }
+
+            if (key === "prism") {
+                drawPlane({ normal: [1, 0, 0], d: 0.85, size: 1.55, labelAt: [0.72, 0.84] }, 0, "Π1");
+                drawPlane({ normal: [0, 0, 1], d: 0.85, size: 1.55, labelAt: [-0.75, 0.84] }, 1, "Π2");
+                drawPlane({ normal: [1, 0, 1], d: -0.85, size: 1.55, labelAt: [0.78, -0.8] }, 2, "Π3");
+                drawLine([0.85, -2.25, 0.85], [0.85, 2.25, 0.85], colors.line, 2.6);
+                drawLine([0.85, -2.25, -1.7], [0.85, 2.25, -1.7], colors.line, 2.2, [6, 5]);
+                drawLine([-1.7, -2.25, 0.85], [-1.7, 2.25, 0.85], colors.line, 2.2, [6, 5]);
+            }
+
+            if (key === "parallelPair") {
+                drawPlane({ normal: [1, 0, 0], d: -0.9, size: 1.5, labelAt: [0.75, 0.78] }, 0, "Π1");
+                drawPlane({ normal: [1, 0, 0], d: 0.9, size: 1.5, labelAt: [0.75, -0.75] }, 1, "Π2");
+                drawPlane({ normal: [0, 0, 1], d: 0, size: 1.72, labelAt: [-0.82, 0.82] }, 2, "Π3");
+                drawLine([-0.9, -2.1, 0], [-0.9, 2.2, 0], colors.line, 2.4);
+                drawLine([0.9, -2.1, 0], [0.9, 2.2, 0], colors.line, 2.4);
+            }
+
+            if (key === "line") {
+                drawPlane({ normal: [1, 0, 0], d: 0, size: 1.58, labelAt: [0.7, 0.78] }, 0, "Π1");
+                drawPlane({ normal: [0, 0, 1], d: 0, size: 1.58, labelAt: [-0.78, 0.78] }, 1, "Π2");
+                drawPlane({ normal: [1, 0, -1], d: 0, size: 1.58, labelAt: [0.84, -0.74] }, 2, "Π3");
+                drawLine([0, -2.35, 0], [0, 2.45, 0], colors.solution, 4);
+            }
+
+            if (key === "coincidentPair") {
+                drawPlane({ normal: [1, 0, 0], d: 0, size: 1.7, labelAt: [0.76, 0.84] }, 0, "Π1=Π2", { thick: true });
+                drawPlane({ normal: [1, 0, 0], d: 0, size: 1.55, labelAt: [-0.9, -0.85], offset: [0.04, 0, 0], dash: true }, 1, "重合");
+                drawPlane({ normal: [0, 0, 1], d: 0, size: 1.72, labelAt: [-0.75, 0.72] }, 2, "Π3");
+                drawLine([0, -2.35, 0], [0, 2.45, 0], colors.solution, 4);
+            }
+        }
+
+        function draw() {
+            drawGridBackground();
+            drawAxes();
+            drawScenario();
+            updateText();
+        }
+
+        function updateText() {
+            const data = cases[state.caseIndex];
+            stageTitle.textContent = data.title;
+            stageSubtitle.textContent = data.subtitle;
+            formulaBox.textContent = data.formula;
+            rankReadout.textContent = data.rank;
+            geometryReadout.textContent = data.geometry;
+            solutionReadout.textContent = data.solution;
+            viewValue.textContent = `${state.view}°`;
+            caseButtons.forEach(button => {
+                const active = Number(button.dataset.case) === state.caseIndex;
+                button.classList.toggle("active", active);
+                button.setAttribute("aria-selected", String(active));
+            });
+        }
+
+        function setCase(index) {
+            state.caseIndex = (Number(index) + cases.length) % cases.length;
+            draw();
+        }
+
+        caseButtons.forEach(button => {
+            button.addEventListener("click", () => setCase(button.dataset.case));
+        });
+
+        viewInput.addEventListener("input", event => {
+            state.view = Number(event.target.value);
+            draw();
+        });
+
+        nextBtn.addEventListener("click", () => setCase(state.caseIndex + 1));
+        resetBtn.addEventListener("click", () => {
+            state.view = -28;
+            viewInput.value = -28;
+            draw();
+        });
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+    </script>
+</body>
+</html>
